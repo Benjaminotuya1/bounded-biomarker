@@ -124,6 +124,7 @@ floor at a = 0.36). The three alternative models then behave as follows:
 | Additive current | oscillation dies by a = 0.04, health signal is zero | no plateau to test |
 | Threshold-linear piecewise | no oscillation at any dose (peak 2 Hz) | invalid model |
 | Stuart-Landau | broadband *rises* with dose, 1.05 to 1.50 | opposite signature |
+| Kuramoto, 200 oscillators (`kuramoto_variant.py`) | band power floors at a = 0.56 but health is unchanged (0.755 to 0.757) | wrong signature: no tissue change under the plateau |
 
 So the plateau is demonstrated in one model class, not across model classes, and
 nothing from `variants.py` is claimed in the manuscript. The paper already says
