@@ -62,6 +62,7 @@ ax[1].set_ylabel("power spectral density")
 ax[1].legend(frameon=False, fontsize=6.2, loc="lower left")
 ax[1].set_title("B   spectra", loc="left", fontsize=8, fontweight="bold")
 fig.savefig(os.path.join(FIG, "Fig1_dose_response.png"))
+fig.savefig(os.path.join(FIG, "Fig1_dose_response.pdf"))
 plt.close(fig)
 
 # ---------------------------------------------------------------- figure 2
@@ -112,6 +113,7 @@ ax[2].set_xlim(-0.55, 1.55)
 ax[2].set_ylim(0, 1.2); ax[2].set_ylabel("separability (AUC)")
 ax[2].set_title("C   discrimination", loc="left", fontsize=8, fontweight="bold")
 fig.savefig(os.path.join(FIG, "Fig2_two_states.png"))
+fig.savefig(os.path.join(FIG, "Fig2_two_states.pdf"))
 plt.close(fig)
 
 # ---------------------------------------------------------------- figure 3
@@ -149,6 +151,7 @@ ax[2].set_xlabel("dose $a$"); ax[2].set_ylabel("probability")
 ax[2].legend(frameon=False, fontsize=6.2, loc="upper left")
 ax[2].set_title("C   realised dose", loc="left", fontsize=8, fontweight="bold")
 fig.savefig(os.path.join(FIG, "Fig3_policy.png"))
+fig.savefig(os.path.join(FIG, "Fig3_policy.pdf"))
 plt.close(fig)
 
 print("figures written to", FIG)

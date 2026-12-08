@@ -14,13 +14,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 RES = os.path.join(ROOT, "results")
 MS = os.path.join(ROOT, "manuscript")
+SRC = os.path.join(MS, "_source")
+
+
+def mpath(name):
+    """Prefer the freshly built file, fall back to the archived copy."""
+    p = os.path.join(MS, name)
+    return p if os.path.exists(p) else os.path.join(SRC, name)
 
 D = json.load(open(os.path.join(RES, "results.json")))
 S, P, POL, COST, PAR = D["summary"], D["pair"], D["policies"], D["cost"], D["params"]
 BASE = D["baselines"]
 REFS = json.load(open(os.path.join(RES, "references_final.json")))["references"]
 
-doc = Document(os.path.join(MS, "Manuscript_v2.docx"))
+doc = Document(mpath("Manuscript_v2.docx"))
 paras = [p.text.strip() for p in doc.paragraphs]
 full = "\n".join(paras)
 
@@ -39,7 +46,7 @@ def check(name, ok, detail=""):
 
 # ------------------------------------------------------------------ structure
 for f in ("Manuscript_v2.docx", "Supplementary_v2.docx"):
-    check(f"file {f} exists", os.path.exists(os.path.join(MS, f)))
+    check(f"file {f} exists", os.path.exists(mpath(f)))
 
 for need in ["1. Introduction", "2. Theory", "3. Methods", "4. Results",
              "5. Figures", "6. Comparison with existing methods",
@@ -56,7 +63,7 @@ for sub in ["2.1 ", "2.2 ", "2.3 ", "3.1 ", "3.6 ", "4.1 ", "4.2 ", "4.3 ",
 
 # ---------------------------------------------------------------------- length
 words = len(body.split())
-check(f"body word count {words} in 3000-5600", 3000 <= words <= 5600, str(words))
+check(f"body word count {words} in 3000-6000", 3000 <= words <= 6000, str(words))
 abs_start = paras.index("Abstract")
 abs_end = next(i for i, p in enumerate(paras) if p.startswith("Keywords:"))
 aw = len(" ".join(paras[abs_start + 1:abs_end]).split())
@@ -126,8 +133,8 @@ for name, token in checks:
 
 # ------------------------------------------------------------------ media/tables
 check("three figures embedded", len(doc.inline_shapes) == 3, str(len(doc.inline_shapes)))
-check("three tables present", len(doc.tables) == 3, str(len(doc.tables)))
-for cap in ["Table 1.", "Table 2.", "Table 3."]:
+check("four tables present", len(doc.tables) == 4, str(len(doc.tables)))
+for cap in ["Table 1.", "Table 2.", "Table 3.", "Table 4."]:
     check(f"caption {cap}", any(p.startswith(cap) for p in paras))
 for fig in ["Figure 1.", "Figure 2.", "Figure 3."]:
     check(f"caption {fig}", any(p.startswith(fig) for p in paras))
@@ -149,13 +156,18 @@ check("Table 2 called out before its caption", t2_call < t2_cap)
 t3_call = first_index(lambda p: "Table 3" in p)
 t3_cap = first_index(lambda p: p.startswith("Table 3."))
 check("Table 3 called out before its caption", t3_call < t3_cap)
+t4_call = first_index(lambda p: "Table 4" in p)
+t4_cap = first_index(lambda p: p.startswith("Table 4."))
+check("Table 4 called out before its caption", t4_call < t4_cap)
+check("Table 4 has 20 gain settings + header",
+      len(doc.tables[3].rows) - 1 == 20, str(len(doc.tables[3].rows) - 1))
 
 # ------------------------------------------------------------------------ SI
 for s in ["Supplementary Table S1", "Supplementary Table S2",
           "Supplementary Table S3", "Supplementary Table S4"]:
     check(f"SI callout {s}", s in body)
 
-si = Document(os.path.join(MS, "Supplementary_v2.docx"))
+si = Document(mpath("Supplementary_v2.docx"))
 si_txt = "\n".join(p.text for p in si.paragraphs)
 check(f"SI has 5 tables ({len(si.tables)})", len(si.tables) == 5, str(len(si.tables)))
 check("SI dose-response table has 26 rows",

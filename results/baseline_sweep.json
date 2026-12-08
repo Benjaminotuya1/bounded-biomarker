@@ -1,0 +1,191 @@
+{
+  "rows": [
+    {
+      "kp": 0.01,
+      "ki": 0.0,
+      "mean_dose": 0.372833147314959,
+      "p_deep": 0.0,
+      "p_undertreated": 0.0,
+      "tracking": 1.0,
+      "frac_at_max": 0.0
+    },
+    {
+      "kp": 0.01,
+      "ki": 0.001,
+      "mean_dose": 1.0,
+      "p_deep": 0.75,
+      "p_undertreated": 0.0,
+      "tracking": NaN,
+      "frac_at_max": 1.0
+    },
+    {
+      "kp": 0.01,
+      "ki": 0.002,
+      "mean_dose": 1.0,
+      "p_deep": 0.75,
+      "p_undertreated": 0.0,
+      "tracking": NaN,
+      "frac_at_max": 1.0
+    },
+    {
+      "kp": 0.01,
+      "ki": 0.005,
+      "mean_dose": 1.0,
+      "p_deep": 0.75,
+      "p_undertreated": 0.0,
+      "tracking": NaN,
+      "frac_at_max": 1.0
+    },
+    {
+      "kp": 0.02,
+      "ki": 0.0,
+      "mean_dose": 0.38383384283076705,
+      "p_deep": 0.0,
+      "p_undertreated": 0.0,
+      "tracking": 1.0,
+      "frac_at_max": 0.0
+    },
+    {
+      "kp": 0.02,
+      "ki": 0.001,
+      "mean_dose": 1.0,
+      "p_deep": 0.75,
+      "p_undertreated": 0.0,
+      "tracking": NaN,
+      "frac_at_max": 1.0
+    },
+    {
+      "kp": 0.02,
+      "ki": 0.002,
+      "mean_dose": 1.0,
+      "p_deep": 0.75,
+      "p_undertreated": 0.0,
+      "tracking": NaN,
+      "frac_at_max": 1.0
+    },
+    {
+      "kp": 0.02,
+      "ki": 0.005,
+      "mean_dose": 1.0,
+      "p_deep": 0.75,
+      "p_undertreated": 0.0,
+      "tracking": NaN,
+      "frac_at_max": 1.0
+    },
+    {
+      "kp": 0.05,
+      "ki": 0.0,
+      "mean_dose": 0.3906629465819339,
+      "p_deep": 0.0,
+      "p_undertreated": 0.0,
+      "tracking": 1.0,
+      "frac_at_max": 0.0
+    },
+    {
+      "kp": 0.05,
+      "ki": 0.001,
+      "mean_dose": 1.0,
+      "p_deep": 0.75,
+      "p_undertreated": 0.0,
+      "tracking": NaN,
+      "frac_at_max": 1.0
+    },
+    {
+      "kp": 0.05,
+      "ki": 0.002,
+      "mean_dose": 1.0,
+      "p_deep": 0.75,
+      "p_undertreated": 0.0,
+      "tracking": NaN,
+      "frac_at_max": 1.0
+    },
+    {
+      "kp": 0.05,
+      "ki": 0.005,
+      "mean_dose": 1.0,
+      "p_deep": 0.75,
+      "p_undertreated": 0.0,
+      "tracking": NaN,
+      "frac_at_max": 1.0
+    },
+    {
+      "kp": 0.1,
+      "ki": 0.0,
+      "mean_dose": 0.3968570937948992,
+      "p_deep": 0.0,
+      "p_undertreated": 0.0,
+      "tracking": 1.0,
+      "frac_at_max": 0.0
+    },
+    {
+      "kp": 0.1,
+      "ki": 0.001,
+      "mean_dose": 0.9977946923565759,
+      "p_deep": 0.75,
+      "p_undertreated": 0.0,
+      "tracking": 0.7637626158259735,
+      "frac_at_max": 0.75
+    },
+    {
+      "kp": 0.1,
+      "ki": 0.002,
+      "mean_dose": 1.0,
+      "p_deep": 0.75,
+      "p_undertreated": 0.0,
+      "tracking": NaN,
+      "frac_at_max": 1.0
+    },
+    {
+      "kp": 0.1,
+      "ki": 0.005,
+      "mean_dose": 1.0,
+      "p_deep": 0.75,
+      "p_undertreated": 0.0,
+      "tracking": NaN,
+      "frac_at_max": 1.0
+    },
+    {
+      "kp": 0.2,
+      "ki": 0.0,
+      "mean_dose": 0.4217168825255978,
+      "p_deep": 0.0,
+      "p_undertreated": 0.0,
+      "tracking": 1.0,
+      "frac_at_max": 0.0
+    },
+    {
+      "kp": 0.2,
+      "ki": 0.001,
+      "mean_dose": 0.9145033447678622,
+      "p_deep": 0.75,
+      "p_undertreated": 0.0,
+      "tracking": 0.9761904761904763,
+      "frac_at_max": 0.0
+    },
+    {
+      "kp": 0.2,
+      "ki": 0.002,
+      "mean_dose": 0.9999026210411806,
+      "p_deep": 0.75,
+      "p_undertreated": 0.0,
+      "tracking": -0.048795003647426664,
+      "frac_at_max": 0.375
+    },
+    {
+      "kp": 0.2,
+      "ki": 0.005,
+      "mean_dose": 0.9999857040457765,
+      "p_deep": 0.75,
+      "p_undertreated": 0.0,
+      "tracking": 0.31173984319427483,
+      "frac_at_max": 0.75
+    }
+  ],
+  "summary": {
+    "n_grid": 20,
+    "max_deep_pure_p": 0.0,
+    "min_deep_with_i": 0.75,
+    "min_overall_dose": 0.372833147314959,
+    "max_overall_dose": 1.0
+  }
+}
