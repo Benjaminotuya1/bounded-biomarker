@@ -113,10 +113,22 @@ clipped action spaces rather than by the objective.
 4. **One package rebuilt** with the new section: 18 pages, 561 KB docx,
    892 KB PDF.
 
-A second brain model (`variants.py`) was attempted and **failed calibration**:
-its reproduction of the reference model did not match the paper (broadband
-plateau 0.140 against the recorded 0.0163), so nothing from it enters the
-manuscript. It is kept as a warning, not as evidence.
+A second brain model (`variants.py`) was attempted twice. The first attempt was
+a column error on my side: it tracked total spectral power where the paper
+tracks the standard deviation of the clean output. With that corrected, the
+reference row reproduces the paper (broadband 0.609 to 0.016, peak 48 to 49 Hz,
+floor at a = 0.36). The three alternative models then behave as follows:
+
+| Model | What happens | Usable? |
+|---|---|---|
+| Additive current | oscillation dies by a = 0.04, health signal is zero | no plateau to test |
+| Threshold-linear piecewise | no oscillation at any dose (peak 2 Hz) | invalid model |
+| Stuart-Landau | broadband *rises* with dose, 1.05 to 1.50 | opposite signature |
+
+So the plateau is demonstrated in one model class, not across model classes, and
+nothing from `variants.py` is claimed in the manuscript. The paper already says
+"simulation only, one model"; this is the evidence behind that sentence. A
+reviewer who asks for a second model should be told exactly this.
 
 ## Before submitting, the author must check
 

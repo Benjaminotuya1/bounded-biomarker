@@ -4,6 +4,7 @@ Read-only; prints problems only.
 """
 import json
 import os
+import re
 import sys
 import time
 
@@ -18,6 +19,10 @@ checked = 0
 for i, r in enumerate(refs, start=1):
     doi = r.get("doi")
     if not doi:
+        # manual entries keep the DOI inside the formatted string
+        m = re.search(r"https://doi.org/(\S+)", r.get("text") or "")
+        doi = m.group(1) if m else None
+    if not doi:
         problems.append((i, r.get("key"), "no DOI"))
         continue
     url = "https://api.crossref.org/works/" + doi.strip()
@@ -26,6 +31,15 @@ for i, r in enumerate(refs, start=1):
                             headers={"User-Agent": "ref-audit/1.0 (mailto:otuyabenjamin2000@gmail.com)"})
     except Exception as e:
         problems.append((i, r.get("key"), f"request failed: {e}"))
+        continue
+    if resp.status_code == 404:
+        # arXiv and some data DOIs are registered with DataCite, not Crossref
+        alt = requests.get("https://api.datacite.org/dois/" + doi.strip(), timeout=25)
+        if alt.status_code == 200:
+            checked += 1
+            time.sleep(0.2)
+            continue
+        problems.append((i, r.get("key"), f"HTTP 404 on Crossref and DataCite ({doi})"))
         continue
     if resp.status_code != 200:
         problems.append((i, r.get("key"), f"HTTP {resp.status_code}"))
