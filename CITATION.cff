@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this code, cite the paper listed below."
+title: "bounded-biomarker: code and results for a reward-design study of closed-loop neuromodulation"
+authors:
+  - family-names: "Otuya"
+    given-names: "Benjamin Goodluck"
+    orcid: "https://orcid.org/0009-0005-9583-6728"
+    affiliation: "Department of Human Physiology, Ahmadu Bello University, Zaria, Nigeria"
+year: 2026
+license: MIT
