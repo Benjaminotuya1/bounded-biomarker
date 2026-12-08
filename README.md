@@ -21,6 +21,8 @@ References are fetched from Crossref by DOI, not typed.
 │   ├── build_si.py           builds Supplementary_v2.docx from results
 │   ├── baseline_sweep.py     20-point kp x ki sweep -> results/baseline_sweep.json
 │   ├── variants.py            second-model attempt, **uncalibrated, do not cite**
+│   ├── audit_plateau.py      applies the plateau test to any dose-response table
+│   ├── audit_dois.py         resolves every DOI on Crossref and compares year/volume
 │   ├── verify.py             97 assertions over both docx files
 │   ├── export_pdf.py         docx -> pdf through Word (fresh instance per file)
 │   └── calibrate_0*.py, explore_0*.py   early scans, superseded
@@ -41,7 +43,14 @@ python analysis/build_manuscript.py  # writes Manuscript_v2.docx
 python analysis/build_si.py          # writes Supplementary_v2.docx
 python analysis/verify.py            # must print ALL CHECKS PASS
 python analysis/export_pdf.py        # writes both PDFs
+python analysis/audit_plateau.py --input results/results.json   # optional: replay the plateau test
 ```
+
+`audit_plateau.py` is the portable part. Give it any table of dose, biomarker
+and health, as CSV or as a results.json of this shape, and it reports where the
+biomarker goes flat, how much of the range that is, and how far the health
+signal still moves there. It exits non-zero when the biomarker cannot identify a
+dose, so it can be used as a check in someone else's pipeline.
 
 Python 3.14 with numpy, scipy, scikit-learn, matplotlib, python-docx, pywin32.
 No reinforcement-learning library is used; the agent is a tabular Q-learner of

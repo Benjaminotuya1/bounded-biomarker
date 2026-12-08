@@ -60,7 +60,8 @@ MANUAL = [
     ("Sutton, R.S., Barto, A.G., 2018. Reinforcement Learning: An Introduction, "
      "second ed. MIT Press, Cambridge, MA."),
     ("Schulman, J., Wolski, F., Dhariwal, P., Radford, A., Klimov, O., 2017. "
-     "Proximal policy optimization algorithms. arXiv:1707.06347."),
+     "Proximal policy optimization algorithms. arXiv:1707.06347. "
+     "https://doi.org/10.48550/arXiv.1707.06347"),
     ("Harutyunyan, A., Devlin, S., Vrancx, P., Nowe, A., 2015. Expressing arbitrary "
      "reward functions as potential-based advice. In: Proceedings of the AAAI "
      "Conference on Artificial Intelligence 29, 2652-2658."),
