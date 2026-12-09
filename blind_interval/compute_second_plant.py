@@ -17,13 +17,8 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 NUM = json.load(open(os.path.join(ROOT, "results", "p3_numbers.json")))
-_var = None
-for _c in (os.path.join(os.path.dirname(ROOT), "results", "variants.json"),
-           os.path.join(os.path.dirname(ROOT), "01_Bounded_Biomarker", "results", "variants.json")):
-    if os.path.exists(_c):
-        _var = _c
-        break
-VAR = json.load(open(_var))
+VAR = json.load(open(os.path.join(
+    os.path.dirname(ROOT), "01_Bounded_Biomarker", "results", "variants.json")))
 
 A_STAR = 0.417
 PEAK, FLOOR, SIG, TOL = 1.0257, NUM["beta_floor"], NUM["sigma_beta"], NUM["res_tol"]

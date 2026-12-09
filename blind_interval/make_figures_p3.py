@@ -90,7 +90,7 @@ def fig3(num):
     ax[0].axhline(np.median(sl), color="crimson", ls="--", lw=1.0)
     ax[0].text(len(sl)-1, np.median(sl) + 0.012, f"median {np.median(sl):+.3f}",
                color="crimson", fontsize=7.5, ha="right")
-    ax[0].set_ylabel("gain (log band power per N)")
+    ax[0].set_ylabel("gain (log band power per µV)")
     ax[0].set_xlabel("patient-session (23)")
     ax[0].set_title("(a) measured readout gain", loc="left", fontsize=9)
     ax[1].bar(x, rng[order], color="0.7", width=0.7)

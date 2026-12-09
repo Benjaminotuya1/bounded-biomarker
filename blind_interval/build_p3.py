@@ -15,15 +15,15 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 NUM = json.load(open(os.path.join(ROOT, "results", "p3_numbers.json")))
 XGB = json.load(open(os.path.join(ROOT, "results", "p3_xgb.json")))
 SP = json.load(open(os.path.join(ROOT, "results", "p3_second_plant.json")))
-_refs = None
-for _cand in (os.path.join(ROOT, "results", "references_final.json"),
-              os.path.join(os.path.dirname(ROOT), "results", "references_final.json"),
-              os.path.join(os.path.dirname(ROOT), "01_Bounded_Biomarker", "results",
-                           "references_final.json")):
-    if os.path.exists(_cand):
-        _refs = _cand
+_rf = None
+for _c in (os.path.join(ROOT, "results", "references_final.json"),
+           os.path.join(os.path.dirname(ROOT), "results", "references_final.json"),
+           os.path.join(os.path.dirname(ROOT), "01_Bounded_Biomarker", "results",
+                        "references_final.json")):
+    if os.path.exists(_c):
+        _rf = _c
         break
-REFS = json.load(open(_refs))["references"]
+REFS = json.load(open(_rf))["references"]
 MAN = os.path.join(ROOT, "manuscript")
 os.makedirs(MAN, exist_ok=True)
 
@@ -258,7 +258,7 @@ para("We used NEMAR nm000405 " + cite('delorme2022','merk2022') + ": 16 Parkinso
 
 head("2.5 Reproducibility", 2)
 para("All code, the model results and the epoch-extraction pipeline are public at "
-     "https://github.com/Benjaminotuya1/bounded-biomarker, folder blind_interval. Numbers in "
+     "https://github.com/Benjaminotuya1/blind-interval. Numbers in "
      "the text are generated from a single results file by the build script, so the manuscript "
      "cannot drift from the computation.")
 
@@ -422,9 +422,16 @@ para("A closed-loop device that titrates on a saturating biomarker settles where
 
 # ---------------------------------------------------------------- back matter
 head("Data and code availability", 1)
-para("Code, model outputs and the epoch pipeline: https://github.com/Benjaminotuya1/bounded-biomarker "
+para("Code, model outputs and the epoch pipeline: https://github.com/Benjaminotuya1/blind-interval "
      "(folder blind_interval). Patient data are public under CC0 through NEMAR (nm000405) and "
      "were not re-hosted.")
+head("Related manuscripts", 1)
+para("This paper is the third of three from the same author on closed-loop dose control. "
+     "The first reports that a bounded biomarker lets a controller settle in its flat region, "
+     "and the second audits whether the two-channel repair transfers across model classes. "
+     "Both are under separate submission, so they are not cited as references; the shared model "
+     "is reproduced here in Section 2.1 so that this paper can be read alone. The overlap and "
+     "the submission order are disclosed to the editors in the cover letter.")
 head("Funding", 1)
 para("This work received no specific grant from any funding agency in the public, commercial "
      "or not-for-profit sectors.")
@@ -439,7 +446,7 @@ para("No new data were collected. The patient recordings analysed here are de-id
 head("References", 1)
 for i, k in enumerate(ORDER, 1):
     p = doc.add_paragraph()
-    p.paragraph_format.space_after = Pt(3)
+    p.paragraph_format.space_after = Pt(1)
     p.paragraph_format.left_indent = Cm(0.6)
     p.paragraph_format.first_line_indent = Cm(-0.6)
     run = p.add_run(f"{i}. {ref_text(k)}")

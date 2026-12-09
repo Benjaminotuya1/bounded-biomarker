@@ -19,7 +19,7 @@ NUM = json.load(open(os.path.join(ROOT, "results", "p3_numbers.json")))
 PC = json.load(open(os.path.join(ROOT, "results", "patient_curves.json")))
 os.makedirs(os.path.join(PKG, "Figures"), exist_ok=True)
 
-GH = "https://github.com/Benjaminotuya1/bounded-biomarker"
+GH = "https://github.com/Benjaminotuya1/blind-interval"
 TITLE = ("What a blind readout costs: dose resolution, charge delivery and battery life "
          "in closed-loop neuromodulation")
 
@@ -91,8 +91,12 @@ p(d, "We also tested the shape directly rather than assuming it. A gradient-boos
      "of it. That is a falsification test of our own negative result, and it is reported as one.", space=10)
 p(d, "The work is a single-author theoretical and empirical study. It involves no new human or animal "
      "experiments; all patient data are public and de-identified, and the full analysis is available at "
-     f"{GH} (folder blind_interval). No funding supported this work and I have no competing interests. "
+     f"{GH} (repository blind-interval). No funding supported this work and I have no competing interests. "
      "I would prefer the subscription route and do not request a waiver for the open-access fee.", space=10)
+p(d, "This manuscript is the third of a series of three from the same author on closed-loop dose "
+     "control. The first two are under separate submission, not under review at this journal, and "
+     "the overlap between the three is limited to the shared model, which is reproduced in full in "
+     "Section 2.1. I would rather disclose this than have it found.", space=10)
 p(d, "The manuscript is not under consideration elsewhere and has not been published previously. I "
      "suggest three potential reviewers below and would welcome your assessment.", space=10)
 p(d, "Yours sincerely,", space=16)
@@ -159,8 +163,14 @@ fig = plt.figure(figsize=(7.4, 3.6), dpi=300)
 gs = fig.add_gridspec(1, 3, wspace=0.34, left=0.07, right=0.97, top=0.72, bottom=0.16)
 
 ax0 = fig.add_subplot(gs[0, 0])
-P1 = json.load(open(os.path.join(os.path.dirname(ROOT), "01_Bounded_Biomarker",
-                                 "results", "results.json"), encoding="utf-8"))
+_p1 = None
+for _c in (os.path.join(ROOT, "results", "results.json"),
+           os.path.join(os.path.dirname(ROOT), "results", "results.json"),
+           os.path.join(os.path.dirname(ROOT), "01_Bounded_Biomarker", "results", "results.json")):
+    if os.path.exists(_c):
+        _p1 = _c
+        break
+P1 = json.load(open(_p1, encoding="utf-8"))
 a_all = np.array([r["a"] for r in P1["dose_response"]])
 b_all = np.array([r["beta_norm"] for r in P1["dose_response"]])
 ax0.plot(a_all, b_all, color="black", lw=1.4)
@@ -346,7 +356,7 @@ p(d, "Reading. The tree does not beat a straight line on held-out sessions, so t
 h(d, "S5. Code and reproducibility", 12)
 p(d, "Every number in the manuscript is written from a single machine-readable file, p3_numbers.json, "
      "produced by compute_improvements.py. The analysis scripts, the model, the figures and the "
-     f"manuscript builder are public at {GH} (folder blind_interval). Running the scripts in the order "
+     f"manuscript builder are public at {GH} (repository blind-interval). Running the scripts in the order "
      "compute_improvements.py, make_figures_p3.py, build_p3.py regenerates the figures and the text.", size=9.5)
 d.save(os.path.join(PKG, "04_Supplementary_Material.docx"))
 

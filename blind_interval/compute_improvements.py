@@ -18,11 +18,14 @@ import os
 import numpy as np
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-for _cand in (os.path.join(os.path.dirname(ROOT), "results", "results.json"),
-              os.path.join(os.path.dirname(ROOT), "01_Bounded_Biomarker", "results", "results.json")):
-    if os.path.exists(_cand):
-        P1 = _cand
+_p1 = None
+for _c in (os.path.join(ROOT, "results", "results.json"),
+           os.path.join(os.path.dirname(ROOT), "results", "results.json"),
+           os.path.join(os.path.dirname(ROOT), "01_Bounded_Biomarker", "results", "results.json")):
+    if os.path.exists(_c):
+        _p1 = _c
         break
+P1 = _p1
 OUT = os.path.join(ROOT, "results")
 os.makedirs(OUT, exist_ok=True)
 
