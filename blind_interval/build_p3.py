@@ -13,10 +13,12 @@ from docx.shared import Pt, Cm
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 NUM = json.load(open(os.path.join(ROOT, "results", "p3_numbers.json")))
+XGB = json.load(open(os.path.join(ROOT, "results", "p3_xgb.json")))
 _refs = None
 for _cand in (os.path.join(ROOT, "results", "references_final.json"),
               os.path.join(os.path.dirname(ROOT), "results", "references_final.json"),
-              os.path.join(os.path.dirname(ROOT), "01_Bounded_Biomarker", "results", "references_final.json")):
+              os.path.join(os.path.dirname(ROOT), "01_Bounded_Biomarker", "results",
+                           "references_final.json")):
     if os.path.exists(_cand):
         _refs = _cand
         break
@@ -34,7 +36,19 @@ NEW_REFS = {
                "previous reward in the human basal ganglia and prefrontal cortex during decision "
                "making. Proceedings of the National Academy of Sciences 121, e2322869121. "
                "https://doi.org/10.1073/pnas.2322869121",
+    "chen2016": "Chen, T., Guestrin, C., 2016. XGBoost: a scalable tree boosting system. In: "
+                "Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge "
+                "Discovery and Data Mining, pp. 785-794. https://doi.org/10.1145/2939672.2939785",
+    "lundberg2017": "Lundberg, S.M., Lee, S.-I., 2017. A unified approach to interpreting model "
+                    "predictions. In: Advances in Neural Information Processing Systems 30, "
+                    "pp. 4765-4774. https://doi.org/10.48550/arXiv.1705.07874",
+    "otuya2026": "Otuya, B.G., 2026. Lesion geometry, not disease stage, governs the percolation "
+                 "collapse of cortical tissue graphs. Manuscript in preparation.",
 }
+
+def zero2(v, nd=2):
+    return "0." + "0" * nd if abs(v) < 0.5 * 10 ** (-nd) else f"{v:+.{nd}f}"
+
 
 ORDER = []
 CITED = {}
@@ -141,7 +155,10 @@ para(f"Main results. Dose resolution is {NUM['resolution_at_low_dose']:.3f} of t
      f"{NUM['gain_median']:+.3f} log units of band power per newton "
      f"(IQR {NUM['gain_iqr'][0]:+.3f} to {NUM['gain_iqr'][1]:+.3f}), median correlation "
      f"{NUM['r_median']:+.3f}; force is uncorrelated with high-gamma "
-     f"({NUM['r_hg_median']:+.3f}), so the small gain is not artifact.", space_after=4)
+     f"({NUM['r_hg_median']:+.3f}), so the small gain is not artifact. A boosted-tree model "
+     f"with SHAP attribution found no structure beyond a straight line (held-out "
+     f"R\u00b2 {zero2(XGB['within_linear_force'])} linear, {XGB['within_xgb_force']:+.2f} tree), "
+     "and force carried under 1% of the learned attribution.", space_after=4)
 para("Significance. Sensor saturation, not controller design, sets the achievable dose precision. "
      "A gain check is a cheap pre-deployment test, and the battery consequence gives it a "
      "concrete engineering weight. The same arithmetic applies to any device that titrates on a "
@@ -157,10 +174,14 @@ para("Deep brain stimulation relieves motor complications in Parkinson's disease
      "amplitude is set in clinic and held fixed while symptoms fluctuate "
      f"{cite('little2012','bouthour2019')}. Adaptive stimulation closes the loop by titrating "
      "amplitude against a spectral biomarker, usually beta power in the subthalamic nucleus "
-     f"{cite('little2013','velisar2019','bocci2021')}.")
-para("The rationale is that beta bursts index symptom severity "
+     f"{cite('little2013','velisar2019','bocci2021')}, and several device architectures for it "
+     f"have been built and reviewed {cite('parastar2017','petrucci2020')}.")
+para("The rationale is that beta activity marks the parkinsonian state "
+     f"{cite('brown2003')}, that beta bursts index symptom severity "
      f"{cite('tinkhauser2017','kehnemouyi2021','he2023')} and that stimulation suppresses "
-     "them " + cite('kuhn2008') + ". Both statements are supported by measurement, and both "
+     "them " + cite('kuhn2008') + ". Stimulation itself acts through more than one mechanism "
+     f"{cite('dostrovsky2002','herrington2016')}, but all of the mechanisms converge on the "
+     "same measurement question below. Both statements are supported by measurement, and both "
      "carry an implicit assumption that is rarely examined: that the biomarker keeps telling "
      "the device something as amplitude rises. At some current the oscillation is gone, and "
      "further current changes the readout no more. The published human evidence says this "
@@ -169,9 +190,13 @@ para("The rationale is that beta bursts index symptom severity "
      f"recovery {cite('wiest2023elife')}.")
 para("Reinforcement-learning controllers are now proposed for this task and are rewarded "
      "directly on biomarker suppression "
-     f"{cite('lu2020','gao2020','gao2022','coventry2023','ravivarapu2025','kuzmina2025')}. A "
+     f"{cite('lu2020','gao2020','gao2022','coventry2023','ravivarapu2025','kuzmina2025')}, "
+     "either as policy-gradient controllers or as model-based planners "
+     f"{cite('sutton2018','schulman2017','steffen2024')}. A "
      "reward built on a saturating observation is a misspecified objective in the sense of "
-     f"reward invariance {cite('mannion2017','skalse2022')}: the return stops distinguishing "
+     "reward invariance and reward shaping " +
+     cite('ng1999', 'mannion2017', 'harutyunyan2015', 'behboudian2022', 'skalse2022') +
+     ": the return stops distinguishing "
      "states that the patient can distinguish. In the companion papers we showed that such a "
      "controller settles in the flat region and that a second channel repairs it within one "
      "model family, while the repair does not transfer across model classes.")
@@ -188,7 +213,10 @@ head("2.1 Readout model and dose axis", 2)
 para("We used the shunting-rate model of the companion paper: two mutually coupled "
      "excitatory and inhibitory populations with delayed self-excitation, a 23 Hz rhythm at "
      "baseline, and stimulation acting as a shunt conductance proportional to a normalised "
-     "dose a in [0, 1] " + cite('wilson1972','mackey1977') + ". Band power and broadband "
+     "dose a in [0, 1] " + cite('wilson1972','mackey1977') + ". Neural-mass models of this kind "
+     "are the usual substrate for stimulation studies " + cite('jansen1995') + ", and "
+     "stimulation has also been modelled as a desynchronising perturbation rather than a "
+     "shunt " + cite('tass2003') + ". Band power and broadband "
      "power were computed from the model output on a 26-point dose grid. The measurement "
      f"noise standard deviation is σ = {NUM['sigma_beta']:.4f} in normalised band-power units, "
      "taken from the noise floor of the same model.")
@@ -285,6 +313,33 @@ para("We did not find a saturating shape in these recordings. A saturating curve
      "saturation evidence for stimulation remains the published dose-response work "
      f"{cite('wiest2023md','wiest2023elife')}.")
 
+head("3.5 A flexible learner does not rescue the flat top", 2)
+para(f"The parametric fits above assume a shape. To test the assumption without it, we trained a "
+     f"gradient-boosted tree {cite('chen2016')} on {XGB['n_epochs']:,} epochs from "
+     f"{XGB['n_sessions']} patient-sessions and {XGB['n_runs']} runs, with force, force velocity, "
+     "run index, recording site and patient identity as inputs, and with cross-validation "
+     "grouped by session so that the score is a generalisation score rather than a fit score. "
+     "Attribution was read with TreeSHAP " + cite('lundberg2017') + ".")
+para(f"Two outcomes are worth reporting. Held-out prediction of within-session fluctuation is not "
+     f"better with the tree than with a straight line: median R\u00b2 "
+     f"{zero2(XGB['within_linear_force'])} for the linear fit and {XGB['within_xgb_force']:+.2f} for "
+     "the tree, so the extra flexibility adds variance and finds no curve that the exponential "
+     "model missed. And in the absolute-level model, where attribution is interpretable, force "
+     f"carries {XGB['shap_shares']['force']:.1%} of the mean absolute attribution, force velocity "
+     f"{XGB['shap_shares']['force velocity']:.1%}, run index "
+     f"{XGB['shap_shares']['run index']:.0%}, recording site "
+     f"{XGB['shap_shares']['site (STN vs ECoG)']:.0%} and patient identity "
+     f"{XGB['shap_shares']['patient identity']:.0%}.")
+para("The second outcome is the one that matters for a device. Almost everything a flexible model "
+     "can learn from these recordings is between-patient and between-site variance, which no "
+     "controller can use as feedback; the drive variable itself contributes under one per cent. "
+     "This is the same weakness that figure 3 shows in the correlation, expressed as an "
+     "attribution. It also explains why a flexible model cannot repair the argument: the missing "
+     "structure is in the sensor, not in the function class. The same surrogate-and-attribution "
+     "approach, applied elsewhere to a threshold in a cortical tissue model " + cite('otuya2026') +
+     ", was used for the same purpose, to test whether a shape was an artefact of the parametric "
+     "form.", space_after=8)
+
 # ---------------------------------------------------------------- discussion
 head("4. Discussion", 1)
 para("The result is an accounting identity rather than a discovery. If the readout stops "
@@ -321,19 +376,26 @@ para("One prediction follows that a laboratory could test in a single session: i
 
 # ---------------------------------------------------------------- limitations
 head("5. Limitations", 1)
-para("Four limits bound what we claim. First, the charge arithmetic is not an energy budget: "
+para("Five limits bound what we claim. First, the charge arithmetic is not an energy budget: "
      "impedance, voltage compliance and output-stage efficiency are omitted, so the battery "
      "fraction is a first-order estimate and we report it as one.")
 para("Second, the patient measurement used motor output as the drive, not stimulation "
      "current. It can support a statement about the weakness of the readout; it cannot "
      "establish how the readout behaves against amplitude, and we have kept the two apart "
      "throughout.")
-para("Third, the model is one model. The companion negative results show that the two-channel "
-     "repair does not transfer across model classes, and the dose numbers here inherit that "
+para("Third, the model is one model. Population models of this family differ in their "
+     "nonlinearity and in how stimulation enters " + cite('jansen1995','tass2003') + ", and the "
+     "companion negative results show that the two-channel "
+     "repair does not transfer across model classes; the dose numbers here inherit that "
      "dependence. A different plant would move the floor and the resolution curve.")
 para("Fourth, no clinical outcome is modelled. We do not claim that the excess current causes "
      "harm in any particular patient; we claim that it buys no additional information and "
      "costs charge, which is a weaker and checkable statement.")
+para("Fifth, the flexible-learner check is a check and not a proof. With 23 sessions and one drive "
+     "variable, a tree can miss structure that lives at a scale smaller than a cross-validation "
+     "fold, and a held-out R\u00b2 near zero cannot distinguish 'no curve' from 'a curve too small "
+     "to generalise'. It rules out the large nonlinearities that would change the dose "
+     "arithmetic; it does not rule out every departure from a straight line.")
 
 head("6. Conclusion", 1)
 para("A closed-loop device that titrates on a saturating biomarker settles where the biomarker "

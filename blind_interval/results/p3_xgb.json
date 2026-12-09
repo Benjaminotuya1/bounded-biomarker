@@ -1,0 +1,30 @@
+{
+  "n_epochs": 75971,
+  "within_linear_force": -0.00013334417396260179,
+  "within_xgb_force": -0.13047546768992224,
+  "within_linear_full": -0.019474407361609325,
+  "within_xgb_full": -0.20980098777453682,
+  "flexible_gain_within": -0.13034212351595964,
+  "n_sessions": 23,
+  "n_runs": 73,
+  "r2_linear_all": -47.80683779986143,
+  "r2_xgb_all": -4.479958176310114,
+  "r2_linear_force_only": -9.90318888474889,
+  "r2_xgb_force_only": -9.987855233033452,
+  "gain_from_flexible_model": 43.326879623551314,
+  "shap_shares": {
+    "force": 0.0038026170805096626,
+    "force velocity": 0.006630880292505026,
+    "run index": 0.19625088572502136,
+    "site (STN vs ECoG)": 0.1510268896818161,
+    "patient identity": 0.6422887444496155
+  },
+  "force_shap_share": 0.0038026170805096626,
+  "curve_curvature_ratio": 1.1385316848754883,
+  "params": {
+    "n_estimators": 300,
+    "max_depth": 3,
+    "learning_rate": 0.05,
+    "folds": 5
+  }
+}

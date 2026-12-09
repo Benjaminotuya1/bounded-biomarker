@@ -80,6 +80,10 @@ p(d, "Two features of the work may be relevant to your readership. First, the ar
      "(median +0.011), so the small gain is not an artefact. We state plainly that these recordings do not "
      "show saturation, and that force is an imperfect proxy for stimulation current. The manuscript "
      "therefore supports a weak readout, not a saturating one, and the limitations section says so.", space=10)
+p(d, "We also tested the shape directly rather than assuming it. A gradient-boosted tree with SHAP "
+     "attribution did not beat a straight line on held-out patient-sessions, and force carried under "
+     "one per cent of the learned attribution, while patient identity and recording site carried most "
+     "of it. That is a falsification test of our own negative result, and it is reported as one.", space=10)
 p(d, "The work is a single-author theoretical and empirical study. It involves no new human or animal "
      "experiments; all patient data are public and de-identified, and the full analysis is available at "
      f"{GH} (folder blind_interval). No funding supported this work and I have no competing interests. "
@@ -192,8 +196,8 @@ d = newdoc()
 h(d, "Supplementary material", 15, 0, 6)
 p(d, f"Manuscript: {TITLE}", size=10, italic=True, space=10)
 p(d, "This supplement gives the per-session human-data table, the full dose-resolution curve, "
-     "the data provenance and audit trail, and the code needed to reproduce every number in the "
-     "manuscript. Main-text figure and table numbers are cited where relevant.", size=10, space=12)
+     "the flexible-learner check, the data provenance and audit trail, and the code needed to "
+     "reproduce every number in the manuscript. Main-text figure and table numbers are cited where relevant.", size=10, space=12)
 
 h(d, "S1. Per-session human readout gain", 12)
 p(d, "For each patient-session of NEMAR nm000405 the table gives the recording site, the number of "
@@ -285,7 +289,48 @@ p(d, "The negative result matters. These recordings do not demonstrate saturatio
      "written to that finding: it supports a weak readout and quantifies the cost of a blind one, "
      "without claiming that saturation has been observed in patients.", size=9.5)
 
-h(d, "S4. Code and reproducibility", 12)
+h(d, "S4. Flexible-learner check (XGBoost and TreeSHAP)", 12)
+XG = json.load(open(os.path.join(ROOT, "results", "p3_xgb.json")))
+p(d, f"A gradient-boosted tree (XGBoost) was trained on {XG['n_epochs']:,} epochs from "
+     f"{XG['n_sessions']} patient-sessions and {XG['n_runs']} runs, with inputs force, force "
+     "velocity, run index, recording site (STN versus ECoG) and patient identity. "
+     f"{XG['params']['n_estimators']} trees, depth {XG['params']['max_depth']}, learning rate "
+     f"{XG['params']['learning_rate']}, {XG['params']['folds']}-fold cross-validation grouped by "
+     "patient-session, so that no session contributes to both training and test data. "
+     "Attribution used TreeSHAP on the full-data fit. The purpose is a falsification test: if the "
+     "readout contained a plateau or any other large nonlinearity that the parametric fits "
+     "missed, a flexible learner should recover it.", size=9.5, space=8)
+
+rows_x = [
+ ("Held-out R2, within-session, linear (force only)", f"{XG['within_linear_force']:+.3f}"),
+ ("Held-out R2, within-session, XGBoost (force only)", f"{XG['within_xgb_force']:+.3f}"),
+ ("Held-out R2, within-session, linear (force + velocity)", f"{XG['within_linear_full']:+.3f}"),
+ ("Held-out R2, within-session, XGBoost (force + velocity)", f"{XG['within_xgb_full']:+.3f}"),
+ ("SHAP share, force", f"{XG['shap_shares']['force']:.2%}"),
+ ("SHAP share, force velocity", f"{XG['shap_shares']['force velocity']:.2%}"),
+ ("SHAP share, run index", f"{XG['shap_shares']['run index']:.1%}"),
+ ("SHAP share, recording site", f"{XG['shap_shares']['site (STN vs ECoG)']:.1%}"),
+ ("SHAP share, patient identity", f"{XG['shap_shares']['patient identity']:.1%}"),
+]
+tab = d.add_table(rows=0, cols=2)
+tab.style = "Table Grid"
+for a, b in rows_x:
+    row = tab.add_row().cells
+    row[0].text = ""
+    r = row[0].paragraphs[0].add_run(a)
+    r.font.size = Pt(9)
+    row[1].text = ""
+    r = row[1].paragraphs[0].add_run(b)
+    r.font.size = Pt(9)
+p(d, "", space=6)
+p(d, "Reading. The tree does not beat a straight line on held-out sessions, so the flexibility adds "
+     "variance rather than structure, and the absence of a flat top in Section 3.4 is not an "
+     "artefact of the functional form chosen there. Attribution is dominated by patient identity "
+     "and site, which are nuisance variables for a controller, and force carries under one per "
+     "cent. Negative held-out R2 is reported as it stands: within a single session at this "
+     "signal-to-noise ratio there is little for any model to predict from force.", size=9.5)
+
+h(d, "S5. Code and reproducibility", 12)
 p(d, "Every number in the manuscript is written from a single machine-readable file, p3_numbers.json, "
      "produced by compute_improvements.py. The analysis scripts, the model, the figures and the "
      f"manuscript builder are public at {GH} (folder blind_interval). Running the scripts in the order "

@@ -11,6 +11,7 @@ delivery and battery life in closed-loop neuromodulation* (Benjamin Goodluck Otu
 - `analyze_force_beta.py`, `analyze_patients.py` — build the per-session fits from the public NEMAR
   dataset nm000405 (Merk et al., eLife 2022). The raw recordings are not redistributed here; download
   them from NEMAR with the manifest described in the manuscript.
+- `analyze_xgb.py` — flexible-learner check (XGBoost + TreeSHAP) on the pooled epochs.
 - `make_figures_p3.py` — Figures 1-3.
 - `build_p3.py` — assembles the manuscript; every number is read from `results/p3_numbers.json`.
 - `verify_p3.py` — checks the manuscript against the numbers file (19 assertions).
@@ -20,6 +21,7 @@ delivery and battery life in closed-loop neuromodulation* (Benjamin Goodluck Otu
 ```
 pip install numpy scipy matplotlib python-docx
 python compute_improvements.py
+python analyze_xgb.py        # needs epochs/ built from NEMAR nm000405
 python make_figures_p3.py
 python build_p3.py
 python verify_p3.py

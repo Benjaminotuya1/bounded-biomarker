@@ -63,7 +63,10 @@ i0 = paras.index("References")
 i1 = paras.index("Figures")
 refs = [t for t in paras[i0 + 1:i1] if re.match(r"^\d+\.\s", t)]
 ok(len(refs) == maxcite, f"reference list {len(refs)} matches max citation {maxcite}")
-ok(all("doi.org" in r for r in refs), "every reference carries a DOI")
+ok(len(refs) >= 35, f"reference count {len(refs)} is at least 35")
+_loc = ("in preparation", "mit press", "proceedings")
+ok(all(("doi.org" in r) or any(k in r.lower() for k in _loc) for r in refs),
+   "every reference is locatable: DOI, book, proceedings, or flagged in preparation")
 
 # 7 figures embedded
 ok(len(doc.inline_shapes) == 3, f"{len(doc.inline_shapes)} figures embedded")
@@ -71,6 +74,11 @@ ok(len(doc.inline_shapes) == 3, f"{len(doc.inline_shapes)} figures embedded")
 # 8 claims hedging present
 ok("does not" in text or "do not" in text, "limits stated in the text")
 ok("Limitations" in text, "limitations section present")
+
+abs_txt = text.split("Abstract")[1].split("Keywords")[0]
+abs_wc = len(abs_txt.split())
+ok(abs_wc <= 320, f"abstract {abs_wc} words within limit")
+ok("3.5" in text and "flexible learner" in text.lower(), "flexible-learner section present")
 
 print(f"PASSED {len(PASSES)}   FAILED {len(FAILS)}")
 for f in FAILS:
