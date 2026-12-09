@@ -42,8 +42,6 @@ NEW_REFS = {
     "lundberg2017": "Lundberg, S.M., Lee, S.-I., 2017. A unified approach to interpreting model "
                     "predictions. In: Advances in Neural Information Processing Systems 30, "
                     "pp. 4765-4774. https://doi.org/10.48550/arXiv.1705.07874",
-    "otuya2026": "Otuya, B.G., 2026. Lesion geometry, not disease stage, governs the percolation "
-                 "collapse of cortical tissue graphs. Manuscript in preparation.",
 }
 
 def zero2(v, nd=2):
@@ -335,10 +333,7 @@ para("The second outcome is the one that matters for a device. Almost everything
      "controller can use as feedback; the drive variable itself contributes under one per cent. "
      "This is the same weakness that figure 3 shows in the correlation, expressed as an "
      "attribution. It also explains why a flexible model cannot repair the argument: the missing "
-     "structure is in the sensor, not in the function class. The same surrogate-and-attribution "
-     "approach, applied elsewhere to a threshold in a cortical tissue model " + cite('otuya2026') +
-     ", was used for the same purpose, to test whether a shape was an artefact of the parametric "
-     "form.", space_after=8)
+     "structure is in the sensor, not in the function class.", space_after=8)
 
 # ---------------------------------------------------------------- discussion
 head("4. Discussion", 1)
