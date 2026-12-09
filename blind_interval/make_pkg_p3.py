@@ -35,6 +35,10 @@ def newdoc():
     return d
 
 
+def z2(v):
+    return "0.00" if abs(v) < 0.005 else f"{v:+.2f}"
+
+
 def p(d, text, bold=False, size=11, align="just", space=8, italic=False):
     par = d.add_paragraph()
     par.alignment = {"just": WD_ALIGN_PARAGRAPH.JUSTIFY, "left": WD_ALIGN_PARAGRAPH.LEFT,
@@ -76,7 +80,8 @@ p(d, "Two features of the work may be relevant to your readership. First, the ar
      "including cortical and spinal targets, so the result is not tied to one stimulation paradigm. "
      "Second, we test the premise on public human data rather than assuming it. Across 23 patient-sessions "
      "from 16 Parkinson patients (NEMAR nm000405, CC0), the readout gain is negative but small (median "
-     "-0.060 log units of band power per newton), and force is uncorrelated with high-gamma activity "
+     "-0.060 log units of band power per microvolt of the force channel), and force is uncorrelated "
+     "with high-gamma activity "
      "(median +0.011), so the small gain is not an artefact. We state plainly that these recordings do not "
      "show saturation, and that force is an imperfect proxy for stimulation current. The manuscript "
      "therefore supports a weak readout, not a saturating one, and the limitations section says so.", space=10)
@@ -208,7 +213,7 @@ p(d, "For each patient-session of NEMAR nm000405 the table gives the recording s
 
 tab = d.add_table(rows=1, cols=6)
 tab.style = "Table Grid"
-hdr = ["Session", "Site", "Epochs", "r (force, beta)", "r (force, high-gamma)", "Gain (log units per N)"]
+hdr = ["Session", "Site", "Epochs", "r (force, beta)", "r (force, high-gamma)", "Gain (log units per µV)"]
 for i, t in enumerate(hdr):
     cell = tab.rows[0].cells[i]
     cell.text = ""
@@ -227,11 +232,12 @@ for k, v in sorted(PC.items()):
         r.font.name = "Times New Roman"
 
 p(d, "", space=6)
-p(d, f"Median gain {NUM['gain_median']:+.3f} log units per newton, interquartile range "
+p(d, f"Median gain {NUM['gain_median']:+.3f} log units per microvolt, interquartile range "
      f"{NUM['gain_iqr'][0]:+.3f} to {NUM['gain_iqr'][1]:+.3f}. Median correlation with band power "
      f"{NUM['r_median']:+.3f}; median correlation with high-gamma activity {NUM['r_hg_median']:+.3f}. "
      f"Dividing the median rest-to-high band-power gap ({NUM['rest_high_gap_median']:.2f} log units) by "
-     f"the median slope gives a readout resolution of about {NUM['readout_resolution_n']:.1f} N.", size=9.5)
+     f"the median slope gives a readout resolution of about {NUM['readout_resolution_n']:.1f} µV of "
+     "force signal.", size=9.5)
 
 h(d, "S2. The full dose-resolution curve", 12)
 p(d, "The index is defined as the smallest increment in dose that moves band power by at least one "
@@ -255,6 +261,13 @@ for a, val in [(0.20, lo), (NUM["a_floor"], fl), (0.80, hi)]:
         r = row[i].paragraphs[0].add_run(t)
         r.font.size = Pt(9)
 p(d, "", space=6)
+SP = json.load(open(os.path.join(ROOT, "results", "p3_second_plant.json")))
+p(d, f"The same index applied to a second plant, a Stuart-Landau normal form with Hopf onset at "
+     f"a = {SP['summary']['a_star']:.3f}: the readout is blind from a = "
+     f"{SP['landau']['blind_start']:.2f}, covering {SP['landau']['blind_fraction']:.0%} of the range, "
+     f"and resolves dose to {SP['landau']['resolution_at_020']:.3f} of the range at a = 0.20. Both "
+     f"plants are blind beyond a = {SP['summary']['both_blind_beyond']:.2f}.", size=9.5, space=8)
+
 p(d, f"The blind interval starts at dose {NUM['blind_start']:.2f} and covers "
      f"{NUM['blind_fraction']:.0%} of the range; band power is within noise of its floor over "
      f"{NUM['flat_fraction']:.0%} of the range.", size=9.5)
@@ -266,7 +279,7 @@ rows = [
  ("Licence", "CC0, public, de-identified; no ethics approval needed for this secondary analysis"),
  ("Contents used", "73 runs, 16 patients, 23 patient-sessions with a usable force channel"),
  ("Epochs", "0.5 s windows, 0.25 s step; band power 13-30 Hz over up to four contacts per side"),
- ("Force channel", "MOV_*_CLEAN channels scaled to newtons; treated as a proxy for motor drive, not as stimulation current"),
+ ("Force channel", "MOV_*_CLEAN channels stored in microvolts with no published transducer calibration; treated as a proxy for motor drive, not as stimulation current"),
  ("Artefact controls", "60-100 Hz activity and 0.5-4 Hz activity correlated against force to test for movement artefact"),
  ("Model fits", "log band power against force, linear and saturating forms compared by BIC per session"),
  ("Outcome", "no flat top in any session set; saturation preferred in 8 of 23 sessions, decisive in 5"),
@@ -302,10 +315,10 @@ p(d, f"A gradient-boosted tree (XGBoost) was trained on {XG['n_epochs']:,} epoch
      "missed, a flexible learner should recover it.", size=9.5, space=8)
 
 rows_x = [
- ("Held-out R2, within-session, linear (force only)", f"{XG['within_linear_force']:+.3f}"),
- ("Held-out R2, within-session, XGBoost (force only)", f"{XG['within_xgb_force']:+.3f}"),
- ("Held-out R2, within-session, linear (force + velocity)", f"{XG['within_linear_full']:+.3f}"),
- ("Held-out R2, within-session, XGBoost (force + velocity)", f"{XG['within_xgb_full']:+.3f}"),
+ ("Held-out R2, within-session, linear (force only)", z2(XG['within_linear_force'])),
+ ("Held-out R2, within-session, XGBoost (force only)", z2(XG['within_xgb_force'])),
+ ("Held-out R2, within-session, linear (force + velocity)", z2(XG['within_linear_full'])),
+ ("Held-out R2, within-session, XGBoost (force + velocity)", z2(XG['within_xgb_full'])),
  ("SHAP share, force", f"{XG['shap_shares']['force']:.2%}"),
  ("SHAP share, force velocity", f"{XG['shap_shares']['force velocity']:.2%}"),
  ("SHAP share, run index", f"{XG['shap_shares']['run index']:.1%}"),
@@ -339,7 +352,7 @@ d.save(os.path.join(PKG, "04_Supplementary_Material.docx"))
 
 # ------------------------------------------------------------------ figures
 for f in ("Fig1_resolution.png", "Fig1_resolution.pdf", "Fig2_charge.png", "Fig2_charge.pdf",
-          "Fig3_humangain.png", "Fig3_humangain.pdf"):
+          "Fig3_humangain.png", "Fig3_humangain.pdf", "Fig4_flexible.png", "Fig4_flexible.pdf"):
     src = os.path.join(FIG_SRC, f)
     if os.path.exists(src):
         shutil.copy2(src, os.path.join(PKG, "Figures", f))

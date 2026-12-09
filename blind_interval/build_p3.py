@@ -14,6 +14,7 @@ from docx.shared import Pt, Cm
 ROOT = os.path.dirname(os.path.abspath(__file__))
 NUM = json.load(open(os.path.join(ROOT, "results", "p3_numbers.json")))
 XGB = json.load(open(os.path.join(ROOT, "results", "p3_xgb.json")))
+SP = json.load(open(os.path.join(ROOT, "results", "p3_second_plant.json")))
 _refs = None
 for _cand in (os.path.join(ROOT, "results", "references_final.json"),
               os.path.join(os.path.dirname(ROOT), "results", "references_final.json"),
@@ -150,7 +151,8 @@ para(f"Main results. Dose resolution is {NUM['resolution_at_low_dose']:.3f} of t
      f"{NUM['dose_high']:.3f} against {NUM['dose_low']:.3f} for a two-channel reward, a "
      f"{NUM['dose_excess_frac']:.0%} excess in mean current and a {NUM['life_shortfall']:.0%} "
      f"loss of charge-limited battery life. In patients, median gain is "
-     f"{NUM['gain_median']:+.3f} log units of band power per newton "
+     f"{NUM['gain_median']:+.3f} log units of band power per microvolt of the "
+     f"force channel "
      f"(IQR {NUM['gain_iqr'][0]:+.3f} to {NUM['gain_iqr'][1]:+.3f}), median correlation "
      f"{NUM['r_median']:+.3f}; force is uncorrelated with high-gamma "
      f"({NUM['r_hg_median']:+.3f}), so the small gain is not artifact. A boosted-tree model "
@@ -248,7 +250,9 @@ para("We used NEMAR nm000405 " + cite('delorme2022','merk2022') + ": 16 Parkinso
      "the recording site (subthalamic where a lead was in place, cortical otherwise); "
      "high-gamma 60–100 Hz and 0.5–4 Hz served as artifact controls. For each patient-session "
      "we fitted log band power against force and report the slope as a gain in log units per "
-     "newton, together with the correlation and the high-gamma correlation. Sessions with "
+     "microvolt of the force channel (the public derivative stores the cleaned force "
+     "channels in microvolts, with no transducer calibration to newtons), together with the "
+     "correlation and the high-gamma correlation. Sessions with "
      "fewer than 200 epochs were excluded. Twenty-three patient-sessions from 16 patients "
      "entered the analysis.")
 
@@ -269,6 +273,16 @@ para(f"Band power falls steeply with dose up to a = {NUM['a_floor']:.2f} and the
      f"flat to within the noise over {NUM['flat_fraction']:.0%} of the range, and the index "
      f"exceeds our {NUM['res_tol']:.0%} criterion from a = {NUM['blind_start']:.2f} upward: "
      f"blind over {NUM['blind_fraction']:.0%} of the dose axis.")
+para(f"The interval is a property of the sensor, not of one plant. Applying the same index to "
+     f"a Stuart–Landau normal form, whose Hopf onset under stimulation sits at "
+     f"a = {SP['summary']['a_star']:.3f}, the readout goes blind at "
+     f"a = {SP['landau']['blind_start']:.2f} and stays blind over "
+     f"{SP['landau']['blind_fraction']:.0%} of the range, against "
+     f"{SP['shunt_reference']['blind_start']:.2f} and "
+     f"{SP['shunt_reference']['blind_fraction']:.0%} for the rate network; both plants are "
+     f"blind beyond a = {SP['summary']['both_blind_beyond']:.2f}, and both resolve dose to "
+     f"{SP['landau']['resolution_at_020']:.3f} of the range at a = 0.20. The gap between the "
+     "two families is one grid step in onset, not a difference in kind.")
 para("The distinction between flat and unresolved matters. A flat readout is not a quiet "
      "readout: it is one whose changes are smaller than its own noise, so no filter, no gain "
      "and no longer averaging window recovers the dose, because the information is absent from "
@@ -290,11 +304,11 @@ para("We state the assumption in the same sentence as the claim: this is charge,
 
 head("3.3 The human readout is weak, and not because of artifact", 2)
 para(f"In 23 patient-sessions the median gain is {NUM['gain_median']:+.3f} log units of band "
-     f"power per newton (IQR {NUM['gain_iqr'][0]:+.3f} to {NUM['gain_iqr'][1]:+.3f}), and the "
+     f"power per microvolt of the force channel (IQR {NUM['gain_iqr'][0]:+.3f} to {NUM['gain_iqr'][1]:+.3f}), and the "
      f"median correlation is {NUM['r_median']:+.3f} (figure 3(a)). Read as a resolution, the "
      f"median session cannot distinguish a change in drive smaller than "
-     f"{NUM['readout_resolution_n']:.1f} N, which for a task reaching about 10 N is most of the "
-     "range.")
+     f"{NUM['readout_resolution_n']:.1f} µV, which for a recorded range of about 10 µV is "
+     "most of the range.")
 para(f"Force is essentially uncorrelated with high-gamma ({NUM['r_hg_median']:+.3f}) and with "
      "the low band (−0.001), so the small gain is not grip artifact leaking into the "
      "electrodes (figure 3(b)). This is the part of the result we can state without "
@@ -327,7 +341,7 @@ para(f"Two outcomes are worth reporting. Held-out prediction of within-session f
      f"{XGB['shap_shares']['force velocity']:.1%}, run index "
      f"{XGB['shap_shares']['run index']:.0%}, recording site "
      f"{XGB['shap_shares']['site (STN vs ECoG)']:.0%} and patient identity "
-     f"{XGB['shap_shares']['patient identity']:.0%}.")
+     f"{XGB['shap_shares']['patient identity']:.0%} (figure 4).")
 para("The second outcome is the one that matters for a device. Almost everything a flexible model "
      "can learn from these recordings is between-patient and between-site variance, which no "
      "controller can use as feedback; the drive variable itself contributes under one per cent. "
@@ -374,6 +388,11 @@ head("5. Limitations", 1)
 para("Five limits bound what we claim. First, the charge arithmetic is not an energy budget: "
      "impedance, voltage compliance and output-stage efficiency are omitted, so the battery "
      "fraction is a first-order estimate and we report it as one.")
+para("Second, the force channel carries no published transducer calibration: the derivative "
+     "stores it in microvolts, so gains are per microvolt of recorded force signal. A newton "
+     "scale factor would multiply every gain and divide every resolution by the same constant, "
+     "leaving the correlations and the attribution unchanged; what would change is the "
+     "comparison with a grip task calibrated in newtons.")
 para("Second, the patient measurement used motor output as the drive, not stimulation "
      "current. It can support a statement about the weakness of the readout; it cannot "
      "establish how the readout behaves against amplitude, and we have kept the two apart "
@@ -443,6 +462,11 @@ CAPS = [
      "Figure 3. Measured readout gain in 23 patient-sessions. (a) Slope of log band power "
      "against force, sorted, with the median marked. (b) Correlation between force and "
      "high-gamma, the artifact control, for the same sessions in the same order."),
+    ("Fig4_flexible.png",
+     "Figure 4. What a flexible learner finds. (a) Mean absolute SHAP attribution for force, "
+     "force velocity, run index, recording site and patient identity, in per cent of the total; "
+     "force carries under one per cent. (b) Held-out R-squared for a linear fit and a "
+     "gradient-boosted tree, within session, on the same folds."),
 ]
 for i, (fname, cap) in enumerate(CAPS):
     if i == 2:

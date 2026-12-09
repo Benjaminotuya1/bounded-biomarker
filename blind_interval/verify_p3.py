@@ -69,7 +69,7 @@ ok(all(("doi.org" in r) or any(k in r.lower() for k in _loc) for r in refs),
    "every reference is locatable: DOI, book, proceedings, or flagged in preparation")
 
 # 7 figures embedded
-ok(len(doc.inline_shapes) == 3, f"{len(doc.inline_shapes)} figures embedded")
+ok(len(doc.inline_shapes) == 4, f"{len(doc.inline_shapes)} figures embedded")
 
 # 8 claims hedging present
 ok("does not" in text or "do not" in text, "limits stated in the text")
