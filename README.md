@@ -177,9 +177,22 @@ reviewer who asks for a second model should be told exactly this.
    inside the implant; and that broadband activity is a proxy for tissue
    preservation, not a clinical scale.
 
-## Next in the series
+## The series it belongs to
 
-`02_SimToReal_Audit` and `03_ValueOrError_IBL` are still empty.
+This paper is the first of three from the same author on closed-loop dose control. Each paper now
+has its own repository, and none of them contains the code of another; the model is reproduced in
+each manuscript so a reader never has to jump between repositories.
+
+| | paper | repository |
+|---|---|---|
+| 1 | a reward on a saturating biomarker cannot specify a dose | this repository, `bounded-biomarker` |
+| 2 | dose limiting on one band-limited biomarker does not transfer across model classes | `https://github.com/Benjaminotuya1/sim2real-audit` |
+| 3 | what a blind readout costs in dose resolution, charge and battery life | `https://github.com/Benjaminotuya1/blind-interval` |
+
+The three share the shunting rate model, and the settled-dose comparison (0.70 against 0.43) is
+reported in both the first and the third paper, because the third paper prices the same simulation.
+Papers 2 and 3 carry a "Related manuscripts" paragraph and a disclosure sentence in their cover
+letters; the intended order is 1, then 2, then 3.
 
 ## Submission package
 
