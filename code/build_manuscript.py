@@ -165,62 +165,41 @@ para("Corresponding author: Benjamin Goodluck Otuya, Department of Human "
      "Physiology, Ahmadu Bello University, Zaria, Nigeria. "
      "E-mail: otuyabenjamin2000@gmail.com.", size=9, italic=True, space_after=10)
 
-# ------------------------------------------------------------------ highlights
-head("Highlights", 1)
-for h in ["Band power saturates at the recording floor, so a reward built on it "
-          "stops changing.",
-          "Across 65% of the dose range, two doses were reward-equivalent while "
-          "broadband activity differed 37-fold.",
-          "Thirteen of twenty doses tied at the optimum; a learner drifted to "
-          "70% of maximum dose.",
-          "Adding a non-saturating term restored a unique optimum and dose "
-          "tracking; integral feedback alone did not."]:
-    p = doc.add_paragraph(style="List Bullet")
-    r = p.add_run(h)
-    r.font.size = Pt(10)
-    p.paragraph_format.space_after = Pt(2)
-
 # ------------------------------------------------------------------- abstract
 head("Abstract", 1)
 abs_rows = [
-    ("Background",
-     "Adaptive deep-brain stimulation titrates amplitude against a band-limited "
-     "biomarker, almost always beta-band power, and is increasingly optimised "
-     "with a reward that decreases as that power falls. Band power is bounded "
-     "below by the recording floor, but the consequences of that bound for the "
-     "dose a controller can learn have not been analysed."),
-    ("New method",
-     "We derive three propositions on the geometry a reward of the form R = -b(a) "
-     "induces when b saturates, and test them in a two-population rate model "
-     "driven by intensity-dependent shunting. Across 26 stimulation levels we "
-     "measure beta power, broadband power and mean activity, train a tabular "
-     "agent on two reward definitions, and compare it with fixed-dose, "
-     "proportional and integral feedback controllers."),
-    ("Results",
+    ("Objective",
+     "Adaptive deep-brain stimulation sets amplitude from a band-limited "
+     "biomarker, almost always beta-band power, and recent implementations "
+     "are trained on a reward that falls as that power falls. Band power is "
+     "bounded below by the recording floor. We ask what that bound does to "
+     "the set of doses a controller can distinguish, and whether any "
+     "reward of that form can specify one."),
+    ("Approach",
+     "Three propositions are derived on the geometry that R = -b(a) induces "
+     "once b saturates, and tested in a delay-coupled two-population rate "
+     "model with intensity-dependent shunting across 26 stimulation levels. A "
+     "tabular agent is trained on two reward definitions and compared with "
+     "fixed-dose, proportional and integral controllers, with beta power, "
+     "broadband power and mean activity measured at every level."),
+    ("Significance",
      f"Beta power reached the floor at {pct(a_floor)} of the dose range and "
      f"stayed there to full dose, so {pct(frac)} of the range ({n_flat} of "
-     f"{n_points} levels) was reward-equivalent. Within it broadband activity "
+     f"{n_points} levels) was reward-equivalent; within it broadband activity "
      f"fell {sd_ratio:.0f}-fold ({two(sd_hi)} to {three(sd_lo)}) while beta "
      f"power changed by {d_beta:.1e}, a {ratio:,.0f}-fold mismatch. "
      f"{pol_b['n_tied_optimal']} of 20 doses tied at the optimum, the learned "
      f"dose averaged {two(pol_b['mean_dose_boltzmann'])} with "
      f"{pct(pol_b['p_deep_suppression'])} of its mass in deep suppression, and "
-     f"tracking of patient gain was r = {two(pol_b['tracking_corr'])}. A "
-     f"proportional controller instead tracked the requirement almost exactly "
-     f"(r = {two(bprop['tracking_corr'])}); adding integral action drove every "
+     f"tracking of patient gain was r = {two(pol_b['tracking_corr'])}; a "
+     f"proportional controller tracked the requirement almost exactly "
+     f"(r = {two(bprop['tracking_corr'])}), while integral action drove every "
      f"patient to the maximum dose with {pct(bint['p_deep'])} in deep "
-     f"suppression."),
-    ("Comparison with existing methods",
-     "Existing adaptive systems regulate the biomarker to a threshold or a "
-     "setpoint, which is safe when the setpoint lies at the floor and unstable "
-     "when the controller must integrate or rank doses. Clipping the action "
-     "space or capping the amplitude supplies externally what the reward fails "
-     "to supply internally."),
-    ("Conclusions",
-     "A saturating biomarker cannot be the sole objective for dose selection. It "
-     "must be paired with a term that does not saturate, such as broadband "
-     "activity, if the controller is to prefer the smallest sufficient dose over "
-     "the largest available one."),
+     f"suppression. Regulating the biomarker to a fixed threshold is safe only "
+     f"while that threshold lies at the floor. A saturating biomarker cannot "
+     f"be the sole objective for dose selection: it must be paired with a term "
+     f"that does not saturate, such as broadband activity, if the controller "
+     f"is to prefer the smallest sufficient dose over the largest available.")
 ]
 for h, body in abs_rows:
     p = doc.add_paragraph()
@@ -281,7 +260,7 @@ para("In that formulation the reward is the objective, and the assumption "
      f"to optimise {cite('skalse2022')}, and the theory of reward transformation "
      f"has long warned that adding or reshaping a reward changes the optimum "
      f"unless it is potential-based {cite('ng1999', 'harutyunyan2015', 'devlin2012', 'mannion2017', 'behboudian2022')}"
-     f"; the standard algorithms {cite('sutton2018', 'schulman2017')} inherit "
+     f"; the standard algorithms {cite('sutton2018', 'williams1992')} inherit "
      "whatever geometry the reward supplies with no safeguard of their own.")
 
 para("Here I ask a narrower and more answerable question: given a reward built "
@@ -724,6 +703,7 @@ para("Table 4 lists the grid. Where the dose reaches the ceiling, the rank "
 
 # table 4
 head("Table 4. Gain sweep of the feedback controllers", 3)
+doc.paragraphs[-1].paragraph_format.keep_with_next = True
 t4 = doc.add_table(rows=1, cols=5)
 t4.style = "Table Grid"
 t4.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -749,6 +729,13 @@ for row in t4.rows:
     for c in row.cells:
         for p in c.paragraphs:
             p.paragraph_format.space_after = Pt(1)
+
+# keep the grid on one page, and repeat the header if it must split
+from docx.oxml import OxmlElement
+hdr_tr = t4.rows[0]._tr
+hdr_tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
+for row in t4.rows:
+    row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
 para("Anti-windup was active throughout, so the integral term is frozen while the "
      "dose sits at a limit. The five rows with ki = 0 are the memoryless loop at "
      "five proportional gains; all twenty rows otherwise identical in setup to "
@@ -900,6 +887,21 @@ para("Three predictions follow that can be tested without new experiments, on "
      f"distributing such recordings, once they are collected, is already in "
      f"place {cite('delorme2022')}.")
 
+para("Human recordings already speak to part of this. In patients with externalised "
+     "subthalamic leads, spectral power suppression becomes more pronounced as "
+     "stimulation current increases, and the aperiodic exponent of the same spectra "
+     "rises with current and then flattens at the highest currents tested "
+     f"{cite('wiest2023md')}; a separate cohort recorded ON and OFF stimulation "
+     "shows band-limited suppression and an exponent increase occurring together "
+     f"{cite('wiest2023elife')}. Both reports establish the premise this model "
+     "assumes, that a band-limited score can stop moving while the tissue is still "
+     "being driven, and neither was designed to ask where the band score saturates "
+     "relative to the broadband score. That ordering, and the size of the plateau "
+     "between the two floors, therefore remain predictions of this model rather than "
+     "observations: we are not aware of a public dataset that pairs a stepped "
+     "stimulation current with a broadband measure analysed down to the recording "
+     "floor, and no such analysis is performed in this paper.")
+
 para("Two limitations of the present agent should be stated. The first is that "
      "it was given the patient's gain as state, which is an oracle observation "
      "not available in practice. This makes the failure reported here a "
@@ -910,7 +912,9 @@ para("Two limitations of the present agent should be stated. The first is that "
      "no explicit representation of the therapeutic effect of stimulation, so "
      "the health variable here is activity preserved rather than a clinical "
      "outcome; the propositions are unaffected, but the clinical reading of h is "
-     "left to the reader.")
+     "left to the reader. A third is that no human recording is analysed here: the "
+     "evidence cited above supports the premise that a band-limited score saturates, "
+     "but not the ordering of the two floors, which stays a prediction of the model.")
 
 para("A clinical objection deserves an answer. Dose in practice is not chosen to "
      "minimise current: it is chosen to balance symptom relief against "
@@ -979,7 +983,12 @@ para("The simulation code, the figure scripts, the reference-building script and
      "manuscript are available at https://github.com/Benjaminotuya1/"
      "bounded-biomarker and are also provided with the submission. The analysis "
      "is deterministic given the seeds recorded in the parameter block of "
-     "results.json; no external dataset is required to reproduce it.")
+     "results.json; no external dataset is required to reproduce it. The same "
+     "test applied here can be run on any other dose-response table: code/"
+     "audit_plateau.py in that repository takes a table of dose, biomarker and "
+     "health, reports where the biomarker becomes flat and by how much the "
+     "health signal still moves across that flat region, and exits non-zero when "
+     "the biomarker cannot identify a dose.")
 
 # ----------------------------------------------------------------- references
 head("References", 1)

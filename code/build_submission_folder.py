@@ -18,13 +18,11 @@ FIG = os.path.join(ROOT, "figures")
 # source name -> name the editorial office sees
 DOCS = [
     ("Cover_Letter.docx", "01_Cover_Letter.docx"),
-    ("Highlights.docx", "02_Highlights.docx"),
     ("Manuscript_v2.docx", "03_Manuscript.docx"),
     ("Supplementary_v2.docx", "04_Supplementary_Material.docx"),
 ]
 PDFS = [
     ("Cover_Letter.pdf", "01_Cover_Letter.pdf"),
-    ("Highlights.pdf", "02_Highlights.pdf"),
     ("Manuscript_v2.pdf", "03_Manuscript.pdf"),
     ("Supplementary_v2.pdf", "04_Supplementary_Material.pdf"),
 ]
@@ -59,44 +57,50 @@ shutil.copy2(os.path.join(MS, "Graphical_Abstract.png"),
              os.path.join(OUT, "05_Graphical_Abstract.png"))
 print("graphical abstract copied")
 
-CHECKLIST = """SUBMISSION CHECKLIST
+CHECKLIST = """SUBMISSION CHECKLIST - Journal of Neural Engineering (IOP Publishing)
 Manuscript: A reward built on a saturating biomarker cannot specify a stimulation dose
 Author: Benjamin Goodluck Otuya (sole author)
-Target: Journal of Neuroscience Methods (Elsevier)
+Article type: Paper (limit 12 000 words / 14 journal pages; this manuscript 6 980 words)
 
-Upload order in Editorial Manager
---------------------------------
-1. 01_Cover_Letter.docx          Cover letter, item type "Cover Letter"
-2. 03_Manuscript.docx            Main document, item type "Manuscript"
-                                 (title page, structured abstract, body,
-                                  figures embedded, tables, declarations,
-                                  references - one file, as Elsevier asks)
-3. 04_Supplementary_Material.docx  Item type "Supplementary Material"
-                                 (five tables S1-S5)
-4. 02_Highlights.docx            Only if the journal asks separately;
-                                 the same five bullets also appear inside
-                                 the manuscript. Maximum 85 characters each.
-5. 05_Graphical_Abstract.png     Item type "Graphical Abstract"
-                                 1328 x 531 px, above the Elsevier minimum
-                                 of 1328 x 531 px at 300 dpi
-6. Figures/                      Not normally uploaded on first submission,
-                                 because the figures are embedded in the
-                                 manuscript. They are supplied here so that a
-                                 revision or production request is answered in
-                                 one step: 400 dpi PNG plus vector PDF.
+Upload order in the IOP ScholarOne portal (mc04.manuscriptcentral.com/jne-iop)
+---------------------------------------------------------------------------
+1. 01_Cover_Letter.docx          Item type "Cover Letter"
+2. 03_Manuscript.docx            Item type "Main Document". One file:
+                                 title page, structured abstract
+                                 (Objective / Approach / Significance),
+                                 body in IMRaD order, figures embedded,
+                                 tables, declarations, references.
+3. 04_Supplementary_Material.docx  Item type "Supplementary Material".
+                                 IOP assigns a DOI to this file, so the
+                                 required title (<=30 characters) and
+                                 description (<=30 words) are printed on
+                                 its first page.
+4. 05_Graphical_Abstract.png     Optional at JNE; supply only if the portal
+                                 offers the field. 1328 x 531 px.
+5. Figures/                      Not uploaded on first submission because
+                                 the figures are embedded in the manuscript.
+                                 Kept for revision and production: 400 dpi
+                                 PNG plus vector PDF.
+
+No Highlights file: JNE does not use highlights, unlike Elsevier journals.
 
 Before pressing Submit
 ----------------------
-[ ] Repository pushed and the URL in "Data and code availability" resolves
-[ ] Three suggested reviewers entered, with real e-mail addresses
-[ ] ORCID 0009-0005-9583-6728 entered in the submission system
-[ ] Affiliation checked: Department of Human Physiology,
-    Ahmadu Bello University, Zaria, Nigeria
-[ ] Read the proof PDF end to end (03_Manuscript.pdf)
+[ ] Structured abstract: Objective / Approach / Significance, 282 words
+[ ] Six keywords entered in the portal
+[ ] ORCID 0009-0005-9583-6728 entered
+[ ] Affiliation: Department of Human Physiology, Ahmadu Bello University,
+    Zaria, Nigeria
+[ ] Data availability statement names the repository
+    https://github.com/Benjaminotuya1/bounded-biomarker
+[ ] Figures cited in numerical order in the text
+[ ] Three suggested reviewers with institutional e-mail addresses
+[ ] Read 03_Manuscript.pdf end to end
 
 Numbers in the manuscript come from results/results.json and are checked by
 analysis/verify.py (97 assertions). Do not edit numbers in the docx by hand.
 """
+
 
 with open(os.path.join(OUT, "00_Submission_Checklist.txt"), "w",
           encoding="utf-8") as f:

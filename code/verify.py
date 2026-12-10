@@ -54,7 +54,7 @@ for need in ["1. Introduction", "2. Theory", "3. Methods", "4. Results",
              "CRediT authorship contribution statement",
              "Declaration of competing interest", "Funding",
              "Supplementary material", "Data and code availability",
-             "Abstract", "Highlights"]:
+             "Abstract"]:
     check(f"section '{need}'", need in paras)
 
 for sub in ["2.1 ", "2.2 ", "2.3 ", "3.1 ", "3.6 ", "4.1 ", "4.2 ", "4.3 ",

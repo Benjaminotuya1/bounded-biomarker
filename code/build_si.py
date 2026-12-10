@@ -98,6 +98,8 @@ r = p.add_run("Benjamin Goodluck Otuya, Department of Human Physiology, "
               "Ahmadu Bello University, Zaria, Nigeria")
 r.font.size = Pt(9.5)
 
+para("Description. Numerical basis of the main text: five generated tables, one per figure and per calibration claim.", size=9.5)
+
 para("This supplement contains the complete numerical basis of the main text. "
      "Every table is generated directly from the results file produced by the "
      "simulation, so that a reader can check any reported value without "
