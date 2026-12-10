@@ -148,23 +148,26 @@ para("The adopted setting uses an intensity-dependent shunt, g = 1 + Ks a, with 
 
 # ------------------------------------------------------------------------- S2
 head("S2. Complete dose-response (Table S1)", 1)
-para("All 26 intensities, in steps of 0.04. Beta and broadband are normalised "
-     "to the unstimulated network; sd is the standard deviation of the excitatory "
-     "activity; output is the mean excitatory activity; peak is the dominant "
-     "frequency between 2 and 100 Hz for the first seed.", size=9, italic=True)
+para("All 26 intensities, in steps of 0.04. Beta and broadband power are "
+     "normalised to the unstimulated network. h is the standard deviation of the "
+     "excitatory population rate, the non-saturating term in R2 of the main text, "
+     "normalised to its unstimulated value; broadband power is the measured "
+     "2-100 Hz total, which carries a noise floor of its own. Output is the mean "
+     "excitatory activity; peak is the dominant frequency between 2 and 100 Hz "
+     "for the first seed.", size=9, italic=True)
 rows = []
 for r in ROWS:
     rows.append([f"{r['a']:.2f}", f"{r['beta_norm']:.4f}", f"{r['beta_sd']:.4f}",
                  f"{r['broadband_norm']:.4f}", f"{r['sd_norm']:.4f}",
                  f"{r['output_norm']:.3f}", f"{r['peak_hz']:.1f}"])
-table(["a", "Beta", "SD of beta", "Broadband", "SD of activity", "Mean output",
-       "Peak (Hz)"], rows, size=7.5)
+table(["a", "Beta", "SD of beta", "Broadband power", "h (amplitude)",
+       "Mean output", "Peak (Hz)"], rows, size=7.5)
 
 # ------------------------------------------------------------------------- S3
 head("S3. Seed-level variability (Table S2)", 1)
 para("Beta power for each intensity, given as mean and standard deviation "
      "across the three simulation seeds. The standard deviation is the quantity "
-     "reported in Table S1 and is the basis of every error statement in the main "
+     "reported as SD of beta in Table S1 and is the basis of every error statement in the main "
      "text.", size=9, italic=True)
 rows = []
 for r in ROWS:

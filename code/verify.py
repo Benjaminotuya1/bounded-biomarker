@@ -144,7 +144,7 @@ def first_index(pred):
     return next(i for i, p in enumerate(paras) if pred(p))
 
 
-f1_call = first_index(lambda p: "Figure 1A" in p)
+f1_call = first_index(lambda p: "figure 1(a)" in p)
 f1_cap = first_index(lambda p: p.startswith("Figure 1."))
 check("Figure 1 called out before its caption", f1_call < f1_cap)
 t1_call = first_index(lambda p: "Table 1" in p)

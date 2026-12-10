@@ -58,6 +58,19 @@ bfix, bprop, bint = BASE["fixed"], BASE["proportional"], BASE["integral"]
 # ------------------------------------------------------- citation machinery
 NUM, ORDER = {}, []
 
+_SUP = {"0": "\u2070", "1": "\u00b9", "2": "\u00b2", "3": "\u00b3",
+        "4": "\u2074", "5": "\u2075", "6": "\u2076", "7": "\u2077",
+        "8": "\u2078", "9": "\u2079", "-": "\u207b"}
+
+
+def sci(x, nd=1):
+    if x == 0:
+        return "0"
+    e = int(np.floor(np.log10(abs(x))))
+    m = x / 10 ** e
+    return f"{m:.{nd}f} \u00d7 10" + "".join(_SUP[c] for c in str(e))
+
+
 
 def cite(*keys):
     """Assign numbers on first citation; return an Elsevier-style bracket."""
@@ -185,9 +198,9 @@ abs_rows = [
     ("Significance",
      f"Beta power reached the floor at {pct(a_floor)} of the dose range and "
      f"stayed there to full dose, so {pct(frac)} of the range ({n_flat} of "
-     f"{n_points} levels) was reward-equivalent; within it broadband activity "
+     f"{n_points} levels) was reward-equivalent; within it the amplitude of activity "
      f"fell {sd_ratio:.0f}-fold ({two(sd_hi)} to {three(sd_lo)}) while beta "
-     f"power changed by {d_beta:.1e}, a {ratio:,.0f}-fold mismatch. "
+     f"power changed by {sci(d_beta)}, a {ratio:,.0f}-fold mismatch. "
      f"{pol_b['n_tied_optimal']} of 20 doses tied at the optimum, the learned "
      f"dose averaged {two(pol_b['mean_dose_boltzmann'])} with "
      f"{pct(pol_b['p_deep_suppression'])} of its mass in deep suppression, and "
@@ -198,7 +211,7 @@ abs_rows = [
      f"suppression. Regulating the biomarker to a fixed threshold is safe only "
      f"while that threshold lies at the floor. A saturating biomarker cannot "
      f"be the sole objective for dose selection: it must be paired with a term "
-     f"that does not saturate, such as broadband activity, if the controller "
+     f"that does not saturate, such as activity amplitude, if the controller "
      f"is to prefer the smallest sufficient dose over the largest available.")
 ]
 for h, body in abs_rows:
@@ -390,14 +403,19 @@ head("3.4 Reward definitions", 2)
 para("Two rewards were compared. The first is the one implicit in the "
      "literature: R1 = -b, where b is normalised beta power. The second adds a "
      f"term that does not saturate: R2 = -b + \u03bb h, with \u03bb = "
-     f"{S['lambda_used']} and h the normalised broadband activity. The weight "
+     f"{S['lambda_used']} and h the normalised amplitude of neural activity, "
+     "the standard deviation of the excitatory population rate. Amplitude and "
+     "power are the same quantity up to a square root, so a device that "
+     "measures broadband power measures h as well; the difference that matters "
+     "here is that a measured spectrum has a noise floor and the model "
+     "variable does not. The weight "
      "was fixed before the agent was trained and its sensitivity is reported in "
      f"Section 4.6. The added term is not a potential-based shaping term, whose "
      f"invariance properties are well characterised {cite('ng1999')}; it "
      "changes the optimum deliberately, and that change is the point.")
 
 para("The sign of that added term deserves a plain statement, because it inverts "
-     "the usual reading of a penalty. Broadband activity h falls as the dose "
+     "the usual reading of a penalty. The amplitude h falls as the dose "
      "rises, so +\u03bb h does not reward stimulation; it charges for it. The "
      "reward can be read as two terms pulling in opposite directions: the first "
      "pays for a quiet beta rhythm, the second charges for the activity that is "
@@ -426,9 +444,13 @@ para("Two statistics were computed from the converged table. The first is the "
      "second is the realised dose distribution under a Boltzmann policy with "
      "temperature 0.02, which represents an agent that samples near-optimal "
      "actions in proportion to their value, as any exploring controller does. "
-     "Deep suppression was defined as normalised broadband activity below 0.25.")
+     "Deep suppression was defined as normalised activity amplitude h below 0.25.")
 
 head("3.6 Non-learning controllers", 2)
+para("Both loops used the same target, the beta floor reached at "
+     f"a = {a_floor:.2f}, and the same action bounds. The proportional loop used "
+     "kp = 0.05 with no integral term; the integral loop used kp = 0.02 and "
+     "ki = 0.002. A gain sweep is reported in Table 4.")
 para("Two controllers that do not learn were given the same dose-response table, "
      "so that the plateau could be attributed to the objective rather than to "
      "the learner. The first applied one fixed dose, chosen on the nominal "
@@ -453,21 +475,21 @@ para("All results were produced by a single script that writes "
 head("4. Results", 1)
 
 head("4.1 Beta power saturates while the network is still active", 2)
-para(f"Figure 1A shows the dose-response. Beta power fell from its unstimulated "
+para(f"figure 1(a) shows the dose-response. Beta power fell from its unstimulated "
      f"value to the recording floor between a = 0 and a = {a_floor:.2f}, and did "
      f"not fall further at any higher dose; the floor corresponded to "
      f"{pct(beta_floor)} of baseline, a normalised beta power of "
      f"{beta_floor:.3f}. Beyond that point {pct(frac)} of the dose range, {n_flat} "
      f"of {n_points} levels, produced beta readings indistinguishable from one "
      f"another within 1%. Table 1 tabulates seven of those levels, including the "
-     f"two whose beta readings are identical within {d_beta:.1e}; the complete "
+     f"two whose beta readings are identical within {sci(d_beta)}; the complete "
      "sweep, including the three seeds behind every point, is given in "
      "Supplementary Tables S1 and S2.")
 
-para(f"The reason is visible in Figure 1B. As the dose increased, the dominant "
+para(f"The reason is visible in figure 1(b). As the dose increased, the dominant "
      f"frequency of the network moved from {peak0:.1f} Hz to {peak_hi:.1f} Hz, "
      f"the relocation beginning at a = {a_reloc:.2f}, so the rhythm left the "
-     f"band being measured while remaining present. Figure 1B also shows the "
+     f"band being measured while remaining present. figure 1(b) also shows the "
      f"three spectra converging on a common high-frequency plateau, which is the "
      f"recording floor. Two distinct mechanisms therefore produce the same "
      f"biomarker reading: relocation of the rhythm outside the band, and "
@@ -477,16 +499,16 @@ para(f"The reason is visible in Figure 1B. As the dose increased, the dominant "
 head("4.2 The same biomarker value admits states that differ by 37-fold", 2)
 para(f"Figure 2 makes the proposition concrete. At a = {P[0]['a']:.2f} and a = "
      f"{P[1]['a']:.2f} beta power read {four(P[0]['beta_norm'])} and "
-     f"{four(P[1]['beta_norm'])}, a difference of {d_beta:.1e}, which is below "
+     f"{four(P[1]['beta_norm'])}, a difference of {sci(d_beta)}, which is below "
      f"the resolution of any recording. Over the same interval broadband "
      f"activity fell from {two(sd_hi)} to {three(sd_lo)}, a factor of "
      f"{sd_ratio:.0f}, and mean output fell by {pct(COST['output_change'])} of "
      f"its unstimulated value. The ratio of the change the reward resolves to "
      f"the change the tissue undergoes was {ratio:,.0f}:1.")
 
-para(f"Panel A shows why broadband power differs. At a = {P[0]['a']:.2f} the "
+para(f"panel (a) shows why broadband power differs. At a = {P[0]['a']:.2f} the "
      f"network still oscillates, now near {peak_hi:.0f} Hz, and the trace is "
-     f"visibly rhythmic; at a = {P[1]['a']:.2f} the trace is flat. Panel C "
+     f"visibly rhythmic; at a = {P[1]['a']:.2f} the trace is flat. panel (c) "
      f"quantifies the consequence: beta power assigned the two states to the "
      f"correct class with an area under the curve of {two(auc_b)}, which is "
      f"indistinguishable from chance, whereas broadband power separated them "
@@ -497,7 +519,7 @@ head("Table 1. Dose-response at selected intensities", 3)
 t1 = doc.add_table(rows=1, cols=5)
 t1.style = "Table Grid"
 t1.alignment = WD_TABLE_ALIGNMENT.CENTER
-for i, h in enumerate(["Dose a", "Beta power", "Broadband", "Mean output", "Peak (Hz)"]):
+for i, h in enumerate(["Dose a", "Beta power", "h (amplitude)", "Mean output", "Peak (Hz)"]):
     c = t1.rows[0].cells[i]
     c.text = ""
     r = c.paragraphs[0].add_run(h)
@@ -520,10 +542,13 @@ for row in t1.rows:
 
 para(f"Values are normalised to the unstimulated network. Beta power reaches "
      f"the floor at a = {a_floor:.2f} and does not change thereafter, while "
-     f"broadband activity and mean output continue to fall.", size=9, italic=True)
+     f"the activity amplitude h and mean output continue to fall. h is the "
+     f"standard deviation of the population rate and the non-saturating term "
+     f"in R2; the measured broadband power is tabulated separately in "
+     f"Table S1.", size=9, italic=True)
 
 head("4.3 The reward landscape has no interior optimum", 2)
-para(f"Figure 3A plots both rewards. R1 rose to its maximum at a = {a_floor:.2f} "
+para(f"figure 3(a) plots both rewards. R1 rose to its maximum at a = {a_floor:.2f} "
      f"and then stayed at that maximum across the remaining {n_flat} levels: the "
      f"reward landscape is an interval of maxima, exactly as Proposition 1 "
      f"predicts. At the level of the agent this appears as "
@@ -537,7 +562,7 @@ para(f"Figure 3A plots both rewards. R1 rose to its maximum at a = {a_floor:.2f}
      f"optimiser scores band power {cite('steffen2024')}.")
 
 head("4.4 A controller trained on the biomarker settles above the dose it needs", 2)
-para(f"Figure 3B shows the expected dose as a function of patient gain. The dose "
+para(f"figure 3(b) shows the expected dose as a function of patient gain. The dose "
      f"required to reach the floor falls as gain rises, and is shown dashed. The "
      f"agent rewarded on beta power alone tracked this requirement poorly "
      f"(Spearman r = {two(pol_b['tracking_corr'])}), with expected doses between "
@@ -546,7 +571,7 @@ para(f"Figure 3B shows the expected dose as a function of patient gain. The dose
      f"current where the patient needed less. The agent rewarded with the "
      f"broadband term tracked it closely (r = {two(pol_c['tracking_corr'])}).")
 
-para(f"Figure 3C shows the realised dose distribution. Under R1 the distribution "
+para(f"figure 3(c) shows the realised dose distribution. Under R1 the distribution "
      f"is spread across the plateau, with a mean of "
      f"{two(pol_b['mean_dose_boltzmann'])} and "
      f"{pct(pol_b['p_deep_suppression'])} of its mass in deep suppression. Under "
@@ -758,7 +783,7 @@ def figure(path, caption, width=6.3):
 
 figure(os.path.join(FIG, "Fig1_dose_response.png"),
        f"Figure 1. Beta power saturates at the recording floor while the network "
-       f"remains active. (A) Normalised beta power, broadband activity and mean "
+       f"remains active. (A) Normalised beta power, activity amplitude h and mean "
        f"output against stimulation intensity over {n_points} levels. The shaded "
        f"region marks the {n_flat} levels whose beta readings are "
        f"indistinguishable within 1%; the dashed line marks the relocation of the "
@@ -773,7 +798,7 @@ figure(os.path.join(FIG, "Fig2_two_states.png"),
        f"activity at a = {P[0]['a']:.2f} (rhythm present near {peak_hi:.0f} Hz), "
        f"a = {P[1]['a']:.2f} (flat) and a = 0 (rhythm at {peak0:.0f} Hz), "
        f"vertically offset. (B) Beta power is identical to four decimal places "
-       f"at the first two intensities while broadband activity differs by a "
+       f"at the first two intensities while the activity amplitude h differs by a "
        f"factor of {sd_ratio:.0f}; note the logarithmic axis. (C) Separability "
        f"of the two states, as area under the receiver-operating curve, for beta "
        f"power and for broadband power.")
